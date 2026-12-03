@@ -3,10 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>habit-tracker</title>
+<title>Habits</title>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>habit-tracker</h1>
-<p>habit-tracker, built by the software factory</p>
+<main>
+<h1 id="today-heading">Today</h1>
+<p id="message" role="status"></p>
+<p id="empty">No habits yet. Add your first one.</p>
+<ul id="list"></ul>
+<form id="add-form">
+<label for="name">New habit</label>
+<input id="name" type="text" autocomplete="off" maxlength="80">
+<button type="submit" id="add">Add habit</button>
+</form>
+</main>
+<script src="habits.js"></script>
+<script src="storage.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

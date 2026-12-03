@@ -1,0 +1,68 @@
+:root {
+  --blue: #2f6fb5;
+  --blue-light: #eaf2fb;
+  --text: #1f2a37;
+  --muted: #5b6776;
+  --tick-size: 48px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  font-size: 1.125rem;
+  color: var(--text);
+  background: #fff;
+}
+main {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+h1 { font-size: 1.5rem; color: var(--blue); margin: 0 0 1.5rem; }
+#message { color: #a33; margin: 0 0 1rem; }
+#message:empty { display: none; }
+#empty { color: var(--muted); }
+ul { list-style: none; margin: 0 0 2rem; padding: 0; }
+li {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--blue-light);
+}
+.tick {
+  flex: none;
+  width: var(--tick-size);
+  height: var(--tick-size);
+  min-width: 48px;
+  min-height: 48px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+.habit-name { font-weight: 600; }
+.streak { color: var(--muted); font-size: 1rem; }
+form { display: flex; flex-direction: column; gap: 0.5rem; }
+label { color: var(--muted); }
+input[type="text"] {
+  font: inherit;
+  padding: 0.75rem;
+  min-height: 48px;
+  border: 2px solid var(--blue-light);
+  border-radius: 8px;
+}
+input[type="text"]:focus { outline: 2px solid var(--blue); border-color: var(--blue); }
+button {
+  font: inherit;
+  min-height: 48px;
+  padding: 0.5rem 1.5rem;
+  color: #fff;
+  background: var(--blue);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+@media (min-width: 40rem) {
+  form { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  form label { flex-basis: 100%; }
+  form input { flex: 1; }
+}
