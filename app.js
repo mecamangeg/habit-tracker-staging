@@ -30,7 +30,7 @@
     row.className = "week";
     Week.lastSeven(today).forEach(function (key) {
       var b = document.createElement("button");
-      var label = Week.weekdayLabel(key);
+      var label = Week.weekdayLabel(key, "en");   // every word is English (D13), the day names too
       b.type = "button";
       b.className = "day";
       b.textContent = label;
