@@ -61,6 +61,19 @@ button {
   border-radius: 8px;
   cursor: pointer;
 }
+.week { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.5rem; }
+.day {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  color: var(--blue);
+  background: var(--blue-light);
+  border: 2px solid var(--blue);
+}
+.day[aria-pressed="true"] { color: #fff; background: var(--blue); }
+.actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.action { min-height: 44px; padding: 0.25rem 1rem; }
 @media (min-width: 40rem) {
   form { flex-direction: row; flex-wrap: wrap; align-items: center; }
   form label { flex-basis: 100%; }

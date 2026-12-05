@@ -25,6 +25,62 @@
     render();
   }
 
+  function weekRow(h, today) {
+    var row = document.createElement("div");
+    row.className = "week";
+    Week.lastSeven(today).forEach(function (key) {
+      var b = document.createElement("button");
+      var label = Week.weekdayLabel(key);
+      b.type = "button";
+      b.className = "day";
+      b.textContent = label;
+      b.setAttribute("data-day", key);
+      b.setAttribute("aria-pressed", Habits.isTicked(state, h.id, key) ? "true" : "false");
+      b.setAttribute("aria-label", h.name + " on " + label + " " + key);
+      b.addEventListener("click", function () {
+        if (!Week.canFix(key, Habits.dateKey(now()))) return;
+        commit(Habits.toggleDay(state, h.id, key));
+      });
+      row.appendChild(b);
+    });
+    return row;
+  }
+
+  function actions(h) {
+    var box = document.createElement("div");
+    box.className = "actions";
+    var rename = document.createElement("button");
+    rename.type = "button";
+    rename.className = "action";
+    rename.textContent = "Rename";
+    rename.setAttribute("aria-label", "Rename " + h.name);
+    rename.addEventListener("click", function () {
+      var answer = window.prompt("New name for " + h.name, h.name);
+      if (answer === null) return;
+      var next;
+      try {
+        next = Habits.renameHabit(state, h.id, answer);
+      } catch (err) {
+        message.textContent = "That name is empty or already used.";
+        return;
+      }
+      commit(next);
+    });
+    var del = document.createElement("button");
+    del.type = "button";
+    del.className = "action";
+    del.textContent = "Delete";
+    del.setAttribute("aria-label", "Delete " + h.name);
+    del.addEventListener("click", function () {
+      if (window.confirm("Are you sure you want to delete " + h.name + "?")) {
+        commit(Habits.deleteHabit(state, h.id));
+      }
+    });
+    box.appendChild(rename);
+    box.appendChild(del);
+    return box;
+  }
+
   function render() {
     var date = now();
     var today = Habits.dateKey(date);
@@ -51,6 +107,8 @@
       streak.textContent = "Streak: " + n + (n === 1 ? " day" : " days");
       text.appendChild(name);
       text.appendChild(streak);
+      text.appendChild(weekRow(h, today));
+      text.appendChild(actions(h));
       li.appendChild(box);
       li.appendChild(text);
       list.appendChild(li);

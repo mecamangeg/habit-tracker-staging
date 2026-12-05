@@ -54,6 +54,35 @@
     };
   }
 
+  // Renames one habit (trimmed). Id, days and position stay. Throws on an empty name,
+  // a name equal (ignoring case) to another habit's, or an unknown id.
+  function renameHabit(state, id, name) {
+    var trimmed = typeof name === "string" ? name.trim() : "";
+    if (trimmed === "") throw new Error("A habit needs a name");
+    if (!state.habits.some(function (h) { return h.id === id; })) {
+      throw new Error("Unknown habit");
+    }
+    var lower = trimmed.toLowerCase();
+    state.habits.forEach(function (h) {
+      if (h.id !== id && h.name.trim().toLowerCase() === lower) {
+        throw new Error("Another habit already has that name");
+      }
+    });
+    return {
+      habits: state.habits.map(function (h) {
+        if (h.id !== id) return h;
+        return { id: h.id, name: trimmed, days: h.days.slice() };
+      }),
+    };
+  }
+
+  // Returns state without that habit. An unknown id changes nothing.
+  function deleteHabit(state, id) {
+    return {
+      habits: state.habits.filter(function (h) { return h.id !== id; }),
+    };
+  }
+
   function findHabit(state, id) {
     for (var i = 0; i < state.habits.length; i++) {
       if (state.habits[i].id === id) return state.habits[i];
@@ -84,6 +113,8 @@
     emptyState: emptyState,
     addHabit: addHabit,
     toggleDay: toggleDay,
+    renameHabit: renameHabit,
+    deleteHabit: deleteHabit,
     isTicked: isTicked,
     streak: streak,
   };
