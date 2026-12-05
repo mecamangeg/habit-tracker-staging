@@ -18,6 +18,14 @@
   // "Today" is worked out on every call, so a page left open past midnight uses the new date.
   function now() { return new Date(); }
 
+  var STALE = "That day can no longer be changed.";
+  var drawnDay = "";   // the day key the page was last drawn for
+
+  // Redraws only when the day has changed since the last draw.
+  function checkDay() {
+    if (Habits.dateKey(now()) !== drawnDay) render();
+  }
+
   function commit(next) {
     state = next;
     var r = HabitStorage.save(store, state);
@@ -38,7 +46,11 @@
       b.setAttribute("aria-pressed", Habits.isTicked(state, h.id, key) ? "true" : "false");
       b.setAttribute("aria-label", h.name + " on " + label + " " + key);
       b.addEventListener("click", function () {
-        if (!Week.canFix(key, Habits.dateKey(now()))) return;
+        if (!Week.canFix(key, Habits.dateKey(now()))) {
+          render();
+          message.textContent = STALE;
+          return;
+        }
         commit(Habits.toggleDay(state, h.id, key));
       });
       row.appendChild(b);
@@ -61,7 +73,7 @@
       try {
         next = Habits.renameHabit(state, h.id, answer);
       } catch (err) {
-        message.textContent = "That name is empty or already used.";
+        message.textContent = err.message;
         return;
       }
       commit(next);
@@ -84,6 +96,7 @@
   function render() {
     var date = now();
     var today = Habits.dateKey(date);
+    drawnDay = today;
     heading.textContent = "Today, " + date.toLocaleDateString();
     empty.hidden = state.habits.length > 0;
     list.textContent = "";
@@ -95,7 +108,13 @@
       box.checked = Habits.isTicked(state, h.id, today);
       box.setAttribute("aria-label", "Done today: " + h.name);
       box.addEventListener("change", function () {
-        commit(Habits.toggleDay(state, h.id, Habits.dateKey(now())));
+        var current = Habits.dateKey(now());
+        if (current !== today) {
+          render();
+          message.textContent = STALE;
+          return;
+        }
+        commit(Habits.toggleDay(state, h.id, current));
       });
       var text = document.createElement("div");
       var name = document.createElement("div");
@@ -121,7 +140,7 @@
     try {
       next = Habits.addHabit(state, input.value);
     } catch (err) {
-      message.textContent = "Please type a name first.";
+      message.textContent = err.message;
       return;
     }
     input.value = "";
@@ -130,4 +149,7 @@
 
   if (!loaded.ok) message.textContent = loaded.error;
   render();
+  setInterval(checkDay, 60000);
+  window.addEventListener("focus", checkDay);
+  document.addEventListener("visibilitychange", checkDay);
 })();

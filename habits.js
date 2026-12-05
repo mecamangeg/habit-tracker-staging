@@ -27,10 +27,27 @@
     return { habits: [] };
   }
 
-  // Adds a habit with a trimmed name. An empty name is refused (throws).
-  function addHabit(state, name) {
+  // The one name rule (D16), used by addHabit and renameHabit. Returns the trimmed name.
+  // Throws if it is not a string or is empty after trimming, is over 80 characters,
+  // or equals (ignoring capitals) the name of any habit whose id is not ignoreId.
+  function checkName(state, name, ignoreId) {
     var trimmed = typeof name === "string" ? name.trim() : "";
-    if (trimmed === "") throw new Error("A habit needs a name");
+    if (trimmed === "") throw new Error("Please type a name first.");
+    if (trimmed.length > 80) throw new Error("Names can be at most 80 characters.");
+    var lower = trimmed.toLowerCase();
+    state.habits.forEach(function (h) {
+      if (h.id !== ignoreId && h.name.trim().toLowerCase() === lower) {
+        throw new Error("Another habit already has that name.");
+      }
+    });
+    return trimmed;
+  }
+
+  // Adds a habit with a trimmed name, following the D16 name rule (checkName):
+  // 1 to 80 characters after trimming, not equal (ignoring capitals) to another habit's name.
+  // A refused name throws and changes nothing.
+  function addHabit(state, name) {
+    var trimmed = checkName(state, name, null);
     var next = 1;
     state.habits.forEach(function (h) {
       var n = parseInt(String(h.id).replace(/^h/, ""), 10);
@@ -54,20 +71,14 @@
     };
   }
 
-  // Renames one habit (trimmed). Id, days and position stay. Throws on an empty name,
-  // a name equal (ignoring case) to another habit's, or an unknown id.
+  // Renames one habit (trimmed). Id, days and position stay. Follows the same D16 name
+  // rule as addHabit (checkName); the habit's own name in other capitals is allowed.
+  // Throws on a refused name or an unknown id.
   function renameHabit(state, id, name) {
-    var trimmed = typeof name === "string" ? name.trim() : "";
-    if (trimmed === "") throw new Error("A habit needs a name");
+    var trimmed = checkName(state, name, id);
     if (!state.habits.some(function (h) { return h.id === id; })) {
       throw new Error("Unknown habit");
     }
-    var lower = trimmed.toLowerCase();
-    state.habits.forEach(function (h) {
-      if (h.id !== id && h.name.trim().toLowerCase() === lower) {
-        throw new Error("Another habit already has that name");
-      }
-    });
     return {
       habits: state.habits.map(function (h) {
         if (h.id !== id) return h;
