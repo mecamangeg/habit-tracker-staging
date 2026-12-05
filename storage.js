@@ -1,7 +1,7 @@
 // Saving on this device. Plain JavaScript, no libraries.
 // Loads with a <script> tag (global `HabitStorage`) and with require() in node.
-// The whole state is kept under one versioned key; nothing leaves the device.
-// `store` is a localStorage-like object (getItem, setItem), passed in as an argument.
+// The whole state is kept under one versioned name; nothing leaves the device.
+// `store` is an object with getItem and setItem (see factory-storage.js), passed in as an argument.
 // Both functions never throw; they report problems in their return value:
 //   load(store) -> { ok, state, error? }   (state is { habits: [] } when nothing usable)
 //   save(store, state) -> { ok, error? }
@@ -10,7 +10,7 @@
 (function (root) {
   "use strict";
 
-  var KEY = "habit-tracker:v1";
+  var KEY = "v1";
   var VERSION = 1;
 
   function empty() {

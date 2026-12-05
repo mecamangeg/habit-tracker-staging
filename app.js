@@ -3,7 +3,7 @@
   "use strict";
 
   var store = null;
-  try { store = window.localStorage; } catch (e) { store = null; }
+  try { store = FactoryStorage.open(window.localStorage, window.location); } catch (e) { store = null; }
 
   var loaded = HabitStorage.load(store);
   var state = loaded.state;
